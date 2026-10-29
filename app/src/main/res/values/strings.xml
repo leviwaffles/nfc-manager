@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">NFC Card Manager</string>
+    <string name="hce_description">NFC Card Manager card emulation</string>
+    <string name="hce_aid_group">Emulated NFC card</string>
+</resources>
