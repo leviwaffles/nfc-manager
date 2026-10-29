@@ -1,12 +1,14 @@
 # NFC Card Manager (Android)
 
-Kotlin, Jetpack Compose, Material 3, Room (SQLCipher-encrypted), minSdk 26, targetSdk 34.
+Kotlin, Jetpack Compose, Material 3, Room (SQLCipher-encrypted), minSdk 26, targetSdk 37.
 Scan, save, organize, inspect, write, emulate, import and export NFC cards. Only for cards you own or are authorized to use.
 
 ## Build
-- **Android Studio:** File > Open > select this folder, let Gradle sync (Gradle 8.7, AGP 8.5.2, Kotlin 1.9.24, KSP), then Run.
-  If sync complains about a missing wrapper jar, run `gradle wrapper --gradle-version 8.7` once, or just use Studio's bundled Gradle.
-- **AndroidIDE / Android Code Studio:** open the folder; it uses the same standard Gradle setup (no exotic plugins).
+- **Command line:** `gradlew assembleRelease` with `JAVA_HOME` set to a JDK 17-21 (Gradle 9.8.2 can't run on JDK 25).
+  The APK lands in `app/build/outputs/apk/release/`.
+- **Android Studio:** File > Open > select this folder, let Gradle sync, then Run.
+- Toolchain: Gradle 9.8.2, AGP 9.4.1 with built-in Kotlin 2.4.21, KSP 2.3.12, compile/target SDK 37. Versions live in `gradle/libs.versions.toml`.
+- Signing: debug and release both use the key named in `~/.android/keys/NfcCardManager.properties` (kept out of the repo), so either build updates the installed app.
 - Needs internet on first sync (Compose BOM, Room, SQLCipher `net.zetetic:sqlcipher-android`, biometric).
 - Test on a real NFC phone (emulators have no NFC).
 
