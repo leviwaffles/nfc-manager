@@ -64,7 +64,7 @@ internal fun CustomDataSection(vm: WriteViewModel) {
         key(i) { RecordEditor(vm, i, d, onFindApp = { appFinderFor = i }, onInfo = { info = it }) }
     }
     SecondaryButton("+ Add record") { vm.addRecord() }
-    if (vm.records.size > 1) Text("Phones act on the first record. The rest ride along: an app record works in any position, and NFC reader apps show every record.",
+    if (vm.records.size > 1) Text("A tap runs only Record 1. App launch records are the exception: they pick which app opens Record 1, from any position.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     if (appFinderFor >= 0) AppFinderDialog(onDismiss = { appFinderFor = -1 }, onPick = { vm.setField(appFinderFor, "pkg", it); appFinderFor = -1 })
@@ -96,6 +96,7 @@ private fun RecordEditor(vm: WriteViewModel, i: Int, d: RecordDraft, onFindApp: 
                 IconButton(onClick = { vm.removeRecord(i) }) { Icon(Icons.Outlined.Delete, "Remove record") }
             }
         }
+        stackWarning(vm.records, i)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp)) }
         Picker("Template", d.template.label, TemplateType.values().toList(), { it.label }, { vm.setRecord(i, RecordDraft(it)) }, Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         val errors = NdefTemplates.errors(d.template, d.fields)
@@ -126,6 +127,25 @@ private fun RecordEditor(vm: WriteViewModel, i: Int, d: RecordDraft, onFindApp: 
         val c = NdefTemplates.compat(d.template)
         Text("Android: ${c.android}.  iPhone: ${c.iphone}.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/**
+ * Phones act on a tag's first record only (an app record is the exception: Android honours it anywhere).
+ * Says so on every later record that won't run, with a better route where there is one.
+ */
+internal fun stackWarning(records: List<RecordDraft>, i: Int): String? {
+    val d = records[i]
+    if (i == 0 || d.template == TemplateType.APP) return null
+    val first = records[0].template
+    val tip = when {
+        first == TemplateType.VCARD && d.template in setOf(TemplateType.LINK, TemplateType.PHONE, TemplateType.EMAIL, TemplateType.SOCIAL) ->
+            " To include it, put it in the contact's own fields (Website, Phone, Email) instead."
+        d.template == TemplateType.VCARD && first in setOf(TemplateType.LINK, TemplateType.SMART_POSTER) ->
+            " To offer both, link to a web page with a \"Save contact\" button, or move the contact to Record 1."
+        first == TemplateType.WIFI || d.template == TemplateType.WIFI -> " A tap can't join Wi-Fi and do something else; use a second tag for the other one."
+        else -> " Move it up to make it the one that runs, or use a second tag."
+    }
+    return "Won't run on tap: phones only act on Record 1 (${first.label}). It's still stored on the tag, and NFC reader apps show it.$tip"
 }
 
 /** Extra explanation for the templates that need it. */

@@ -220,6 +220,11 @@ class WriteViewModel(app: Application) : AndroidViewModel(app) {
             val size = payloadBytes?.size ?: 0
             val cap = target.ndefCapacity
             if (cap > 0 && size > cap) out += Risk(true, "Out of capacity: $size bytes to write but a ${target.label} holds about $cap bytes of NDEF.")
+            if (mode == WriteMode.CUSTOM) {
+                val idle = records.indices.filter { stackWarning(records, it) != null }
+                if (idle.isNotEmpty()) out += Risk(false, "Only Record 1 (${records[0].template.label}) runs when the tag is tapped. " +
+                    idle.joinToString(", ") { "Record ${it + 1} (${records[it].template.label})" } + " will be stored but won't run.")
+            }
             if (mirror != null) {
                 if (target != TargetType.AUTO && target != TargetType.NTAG213 && target != TargetType.NTAG215 && target != TargetType.NTAG216)
                     out += Risk(true, "Tap-counter links need an NTAG213, NTAG215 or NTAG216.")
